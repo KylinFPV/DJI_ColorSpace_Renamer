@@ -41,6 +41,8 @@
   .intro-line{font-size:12px;color:var(--muted-2);margin-bottom:10px;line-height:1.7}
   .intro-line a{color:var(--accent);text-decoration:none}
   .intro-line a:hover{text-decoration:underline}
+  .intro-line a.acct{font-weight:700;color:var(--accent)}
+  .intro-line .amp{font-weight:400;color:#111827}
   .sub{color:var(--muted);font-size:13px;margin-bottom:20px;}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
     padding:18px 20px;margin-bottom:16px;box-shadow:var(--shadow-1);}
@@ -233,7 +235,7 @@
             title="切换中文 / 中英双语">语言 / Language：中文</button>
     <button type="button" id="helpBtn" class="help-btn" onclick="openHelp()" data-en="? Help">? 使用说明</button>
   </div>
-  <div class="intro-line" data-en="Bilibili / Douyin / Xiaohongshu / YouTube: KylinFPV | Free and open source forever | GitHub: KylinFPV/DJI_ColorSpace_Renamer">B站 / 抖音 / 小红书 / YouTube：<a href="https://space.bilibili.com/36780014" target="_blank" rel="noopener noreferrer">KylinFPV</a>　·　本软件永久免费开源　·　GitHub：<a href="https://github.com/KylinFPV/DJI_ColorSpace_Renamer" target="_blank" rel="noopener noreferrer">KylinFPV/DJI_ColorSpace_Renamer ↗</a></div>
+  <div class="intro-line" data-en="Bilibili / Douyin / Xiaohongshu / YouTube: KylinFPV & 麒麟皮得久 | Free and open source forever | GitHub: KylinFPV/DJI_ColorSpace_Renamer">B站 / 抖音 / 小红书 / YouTube：<a class="acct" href="https://space.bilibili.com/36780014" target="_blank" rel="noopener noreferrer">KylinFPV</a> <span class="amp">&amp;</span> <a class="acct" href="https://space.bilibili.com/3546887414089817" target="_blank" rel="noopener noreferrer">麒麟皮得久</a>　·　本软件永久免费开源　·　GitHub：<a href="https://github.com/KylinFPV/DJI_ColorSpace_Renamer" target="_blank" rel="noopener noreferrer">KylinFPV/DJI_ColorSpace_Renamer ↗</a></div>
   <div class="sub">
     <div class="i18n-pair">自动判定色彩空间并标记文件名。<span class="i18n-en">Automatically detects the color space and tags the filename.</span></div>
     <div class="i18n-pair"><b>只重命名，不改动文件内容 / 元数据 / 时间戳。</b><span class="i18n-en">Renames only; file content, metadata and timestamps are untouched.</span></div>
@@ -355,12 +357,14 @@
         <h3>v3.04.04 <span class="cur">当前</span></h3>
         <ul>
           <li>文件列表在文件名下方显示文件大小</li>
+          <li>新增 macOS 绿色包（Apple Silicon，解压即用）</li>
         </ul>
       </div>
 
       <div class="rel">
         <h3>v3.04.03</h3>
         <ul>
+          <li>新增 win64 绿色包（解压即用）</li>
           <li>新增根目录 <code>LICENSE</code> 文件（MIT License）</li>
         </ul>
       </div>

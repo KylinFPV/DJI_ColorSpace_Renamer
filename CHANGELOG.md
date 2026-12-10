@@ -17,9 +17,11 @@
 ## v3.04.04（2026-12-11）
 
 - 文件列表在文件名下方显示文件大小（扫描时读取，按 B/KB/MB/GB 自动格式化）
+- 新增 macOS 绿色包（Apple Silicon，解压即用，内置 Python / Pillow / FFmpeg）
 
 ## v3.04.03（2026-11-24）
 
+- 新增 win64 绿色包（解压即用，内置 Python / Pillow / FFmpeg）
 - 新增项目根目录 `LICENSE` 文件（MIT License 英文原文，Copyright (c) 2026 KylinFPV）
 - 开发与发布目录同步放置，GitHub 可按标准文件名自动识别许可证
 

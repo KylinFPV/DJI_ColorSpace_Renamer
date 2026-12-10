@@ -9,7 +9,7 @@
 > 仍然推荐大家使用 **Python 版本**：可以让你自己的 AI 按需求改源码。代价是要自己安装 Python 3 和 ffmpeg 等依赖。
 
 当前版本 **v3.04.04**　·　永久免费开源　·　GitHub：<https://github.com/KylinFPV/DJI_ColorSpace_Renamer>  
-B站 / 抖音 / 小红书 / YouTube：[KylinFPV](https://space.bilibili.com/36780014)
+B站 / 抖音 / 小红书 / YouTube：[KylinFPV](https://space.bilibili.com/36780014) & [麒麟皮得久](https://space.bilibili.com/3546887414089817)
 
 目前可识别设备：<span style="color:#0f766e"><b>Osmo Pocket 4P</b></span>（机身元数据）；<span style="color:#1f6feb"><b>Avata 360 / Avata 2 / O4 Air Unit Pro / O3 天空端</b></span>（SRT 字幕）；<span style="color:#b45309"><b>Osmo Pocket 3 / Action 2 / Osmo Nano / Osmo 360 II</b></span>（无色彩元数据，需手动指定或画面参考）。
 
@@ -168,7 +168,7 @@ O3 天空端 / Action 2 的 `DJI_xxxx.MP4` 没有 `_D` 标记时，会**追加**
 ## 附录：开源信息
 
 本项目永久免费开源。源码地址：<https://github.com/KylinFPV/DJI_ColorSpace_Renamer>  
-作者：KylinFPV（B站 / 抖音 / 小红书 / YouTube）。
+作者：KylinFPV & [麒麟皮得久](https://space.bilibili.com/3546887414089817)（B站 / 抖音 / 小红书 / YouTube）。
 
 **许可证**：本项目采用 [MIT License（MIT 许可证）](LICENSE)。允许自由使用、复制、修改、合并、发布、分发及再许可，再分发时须保留版权声明与许可声明；软件按「原样」提供，不提供任何担保。
 
@@ -186,7 +186,7 @@ Add a color tag to the end of DJI video filenames (`_D1` / `_D2` / `_DH` / `_DN`
 > The **Python version is still recommended**: it lets your own AI modify the source code to fit your needs. The trade-off is that you install Python 3, Pillow and ffmpeg yourself.
 
 Current version **v3.04.04** · Free and open source forever · GitHub: <https://github.com/KylinFPV/DJI_ColorSpace_Renamer>  
-Bilibili / Douyin / Xiaohongshu / YouTube: [KylinFPV](https://space.bilibili.com/36780014)
+Bilibili / Douyin / Xiaohongshu / YouTube: [KylinFPV](https://space.bilibili.com/36780014) & [麒麟皮得久](https://space.bilibili.com/3546887414089817)
 
 Currently supported devices: <span style="color:#0f766e"><b>Osmo Pocket 4P</b></span> (camera body metadata); <span style="color:#1f6feb"><b>Avata 360 / Avata 2 / O4 Air Unit Pro / O3 Air Unit</b></span> (SRT subtitles); <span style="color:#b45309"><b>Osmo Pocket 3 / Action 2 / Osmo Nano / Osmo 360 II</b></span> (no color metadata; requires manual assignment or frame reference).
 
@@ -345,6 +345,6 @@ When an O3 air unit / Action 2 `DJI_xxxx.MP4` has no `_D` tag, a suffix is **app
 ## Appendix: Open source information
 
 This project is free and open source forever. Source code: <https://github.com/KylinFPV/DJI_ColorSpace_Renamer>  
-Author: KylinFPV (Bilibili / Douyin / Xiaohongshu / YouTube).
+Author: KylinFPV & [麒麟皮得久](https://space.bilibili.com/3546887414089817) (Bilibili / Douyin / Xiaohongshu / YouTube).
 
 **License**: This project is released under the [MIT License](LICENSE). You may use, copy, modify, merge, publish, distribute and sublicense it freely, provided the copyright and license notices are retained in all copies or substantial portions. The software is provided "as is", without warranty of any kind.

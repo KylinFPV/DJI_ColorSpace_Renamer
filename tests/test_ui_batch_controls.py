@@ -183,6 +183,24 @@ class UiBatchControlsSmoke(unittest.TestCase):
                       "{event.preventDefault();openFile(${i})}\"", self.html)
         self.assertIn('onclick="openFile(${i})"', self.html)
 
+    def test_dual_account_header(self):
+        # 标题头：KylinFPV & 麒麟皮得久，两个账号加粗蓝字，& 普通黑色不加粗。
+        self.assertIn('href="https://space.bilibili.com/36780014"', self.html)
+        self.assertIn('href="https://space.bilibili.com/3546887414089817"', self.html)
+        self.assertEqual(self.html.count('class="acct"'), 2)
+        self.assertIn('.intro-line a.acct{font-weight:700;color:var(--accent)}', self.html)
+        self.assertIn('.intro-line .amp{font-weight:400;color:#111827}', self.html)
+        self.assertIn('<span class="amp">&amp;</span>', self.html)
+        self.assertIn('>KylinFPV</a> <span class="amp">&amp;</span> <a class="acct"', self.html)
+        for f in ('README.md', 'README-eng.md'):
+            self.assertIn('[KylinFPV](https://space.bilibili.com/36780014)', _read(f))
+            self.assertIn('[麒麟皮得久](https://space.bilibili.com/3546887414089817)', _read(f))
+        # CHANGELOG 补条目（中英）
+        self.assertIn('新增 win64 绿色包', _read('CHANGELOG.md'))
+        self.assertIn('新增 macOS 绿色包', _read('CHANGELOG.md'))
+        self.assertIn('Added a Windows 64-bit green package', _read('CHANGELOG-eng.md'))
+        self.assertIn('Added a macOS (Apple Silicon) green package', _read('CHANGELOG-eng.md'))
+
     def test_header_intro_and_single_legend(self):
         for needle in ('font-size:22px', 'font-weight:700',
                        'B站 / 抖音 / 小红书 / YouTube：',

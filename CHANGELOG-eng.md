@@ -17,9 +17,11 @@ The update log inside the UI shows only the version number and content, not the 
 ## v3.04.04 (2026-12-11)
 
 - File list now shows file size below each filename (read during scan, auto-formatted as B/KB/MB/GB).
+- Added a macOS (Apple Silicon) green package - unzip and run, Python / Pillow / FFmpeg bundled.
 
 ## v3.04.03 (2026-11-24)
 
+- Added a Windows 64-bit green package - unzip and run, Python / Pillow / FFmpeg bundled.
 - Added a root-level `LICENSE` file with the standard MIT License text (Copyright (c) 2026 KylinFPV).
 - Placed the same file in the development and release folders so GitHub can detect the license by filename.
 
