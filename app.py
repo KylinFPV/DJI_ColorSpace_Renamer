@@ -390,11 +390,16 @@ class Handler(SimpleHTTPRequestHandler):
                         rel = ''
                 except ValueError:
                     rel = str(f.parent)
+                # 文件大小在扫描阶段一次性 stat；失败按 0 处理，不阻断识别。
+                try:
+                    size = f.stat().st_size
+                except OSError:
+                    size = 0
                 results[i] = {
                     'key': str(f), 'video': f.name, 'raw': info['raw'],
                     'code': info['code'], 'label': info['label'],
                     'source': info['source'], 'status': status, 'tagged': tagged,
-                    'device': info.get('device'), 'rel': rel, 'members': members,
+                    'device': info.get('device'), 'rel': rel, 'size': size, 'members': members,
                 }
 
             # I/O 密集型任务：并发数可配置（默认 12），不再写死 8。
@@ -576,7 +581,7 @@ def main():
         print('端口占用，无法启动')
         return 1
     url = 'http://127.0.0.1:%d/' % srv.server_address[1]
-    print('DJI 色彩空间标记工具 v3.04.03 已启动：%s' % url)
+    print('DJI 色彩空间标记工具 v3.04.04 已启动：%s' % url)
     print('关闭此窗口即退出程序。')
     threading.Timer(0.6, lambda: webbrowser.open(url)).start()
     try:

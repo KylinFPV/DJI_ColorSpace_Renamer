@@ -79,6 +79,7 @@
   .src{font-size:12px;color:var(--muted-2);}
   .fn{cursor:pointer;border-bottom:1px dashed #9ca3af}
   .fn:hover{color:var(--accent);border-bottom-color:var(--accent)}
+  .fsize{font-size:11px;color:var(--text-2);background:#f1f5f9;border-radius:4px;padding:0 5px;margin-right:6px;}
   .src-unknown{color:#c2410c;font-weight:600;}
   td.dev{font-size:11px;color:var(--text-2);}
   select.codeSel,#anMarkCode{padding:5px 7px;border:1px solid var(--line);border-radius:6px;
@@ -227,7 +228,7 @@
     <h1 data-en="DJI Footage Color Space Tagging Tool">DJI 素材色彩空间标记工具</h1>
     <span class="ver" id="verBtn" onclick="toggleVer()" role="button" tabindex="0"
           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleVer()}"
-          title="查看更新日志">v3.04.03</span>
+          title="查看更新日志">v3.04.04</span>
     <button type="button" id="langBtn" class="lang-btn" onclick="toggleLang()"
             title="切换中文 / 中英双语">语言 / Language：中文</button>
     <button type="button" id="helpBtn" class="help-btn" onclick="openHelp()" data-en="? Help">? 使用说明</button>
@@ -344,14 +345,21 @@
   <div class="verCard">
     <header>
       <span class="ttl">更新日志</span>
-      <span class="icv">当前 v3.04.03</span>
+      <span class="icv">当前 v3.04.04</span>
       <button type="button" class="icon-btn" id="verCloseBtn" onclick="closeVer()" aria-label="关闭更新日志">×</button>
     </header>
     <div class="body">
       <div class="rules">版本规则：末两位为小更新；中间两位代表明显功能差异（升级前确认）；首位为主版本（重磅更新，可建议）。</div>
 
       <div class="rel">
-        <h3>v3.04.03 <span class="cur">当前</span></h3>
+        <h3>v3.04.04 <span class="cur">当前</span></h3>
+        <ul>
+          <li>文件列表在文件名下方显示文件大小</li>
+        </ul>
+      </div>
+
+      <div class="rel">
+        <h3>v3.04.03</h3>
         <ul>
           <li>新增根目录 <code>LICENSE</code> 文件（MIT License）</li>
         </ul>
@@ -498,7 +506,7 @@
   <div class="verCard">
     <header>
       <span class="ttl" id="helpTitle" data-en="Help">使用说明</span>
-      <span class="icv">当前 v3.04.03</span>
+      <span class="icv">当前 v3.04.04</span>
       <button type="button" class="icon-btn" id="helpCloseBtn" onclick="closeHelp()" aria-label="关闭使用说明">×</button>
     </header>
     <div class="body">
@@ -887,6 +895,7 @@ function render(counts){
     const dis = g.status !== 'ok';                       // 仅用于状态小字
     const defaultOn = g.status === 'ok' && !hasTag(g);   // 已标记行默认不勾，但可手动勾
     const newName = (g.members.find(m=>m.new) || {}).new || '';
+    const sizeTxt = formatSize(g.size);
     const extra = g.members.length > 1 ? `<span class="tag">+${g.members.length-1} 个配套文件</span>` : '';
     const srcTxt = sourceText(g.source);
     const anOk = anEnabled(g);   // 所有文件（含已识别色彩空间）都可分析
@@ -903,6 +912,7 @@ function render(counts){
       <td class="name"><span class="fn" tabindex="0" role="button" title="点击用系统默认程序打开"
               onclick="openFile(${i})"
               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openFile(${i})}">${escapeHtml(g.video)}</span><br>
+          ${sizeTxt ? `<span class="fsize" title="文件大小 / File size">${sizeTxt}</span>` : ''}
           <span class="muted" style="font-size:11px">${dirTxt}</span>
           ${dis ? `<span class="muted"> · ${statusText(g)}</span>` : ''}</td>
       <td class="dev" title="${g.device ? '来自文件元数据 ©too' : '元数据未记录设备型号'}">${escapeHtml(g.device || '— 未记录')}</td>
@@ -923,6 +933,16 @@ function render(counts){
 
 function statusText(g){
   return {skip_tagged:'已标记，跳过', no_D:'无需标记', unchanged:'无需变更'}[g.status] || '';
+}
+// 文件大小：后端扫描时随结果返回字节数，前端只做本地格式化，不额外发请求。
+function formatSize(bytes){
+  const n = Number(bytes);
+  if (!isFinite(n) || n < 0) return '';
+  if (n < 1024) return n + ' B';
+  const units = ['KB','MB','GB','TB'];
+  let v = n / 1024, u = 0;
+  while (v >= 1024 && u < units.length - 1) { v /= 1024; u++; }
+  return v.toFixed(1) + ' ' + units[u];
 }
 function escapeHtml(s){ const d=document.createElement('div'); d.textContent=s==null?'':s; return d.innerHTML; }
 function sourceText(src){

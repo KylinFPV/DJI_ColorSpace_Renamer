@@ -1,6 +1,6 @@
 # Version History
 
-Current version: **v3.04.03**
+Current version: **v3.04.04**
 
 ## Version Numbering Rules
 
@@ -13,6 +13,10 @@ Current version: **v3.04.03**
 The update log inside the UI shows only the version number and content, not the date; this document retains dates for traceability.
 
 ---
+
+## v3.04.04 (2026-12-11)
+
+- File list now shows file size below each filename (read during scan, auto-formatted as B/KB/MB/GB).
 
 ## v3.04.03 (2026-11-24)
 

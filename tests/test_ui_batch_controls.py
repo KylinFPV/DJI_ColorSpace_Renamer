@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""smoke: 画面分析批量勾选与批量标记控件 + v3.04.03 UI/README/版本一致性。"""
+"""smoke: 画面分析批量勾选与批量标记控件 + v3.04.04 UI/README/版本一致性。"""
 import os
 import re
 import shutil
@@ -39,6 +39,18 @@ class UiBatchControlsSmoke(unittest.TestCase):
         self.assertIn('[MIT License](LICENSE)', _read('README-eng.md'))
         self.assertTrue(os.path.isfile(os.path.join(ROOT, 'LICENSE')))
         self.assertIn('MIT License', _read('LICENSE'))
+
+    def test_file_size_shown_below_filename(self):
+        # 后端扫描结果必须带 size（字节），前端在文件名下方渲染人类可读值。
+        app = _read('app.py')
+        self.assertIn("size = f.stat().st_size", app)
+        self.assertIn("'size': size", app)
+        self.assertIn("function formatSize(bytes)", self.html)
+        self.assertIn("const sizeTxt = formatSize(g.size)", self.html)
+        self.assertIn('class="fsize"', self.html)
+        # 文件名 span 之后紧跟大小，再是目录提示
+        self.assertLess(self.html.index('>${escapeHtml(g.video)}</span><br>'),
+                        self.html.index('${sizeTxt'))
 
     def test_launcher_warning_is_accurate(self):
         bat = _read('启动start.bat')
@@ -202,7 +214,7 @@ class UiBatchControlsSmoke(unittest.TestCase):
         self.assertIn('https://www.python.org/downloads/windows/', readme)
         self.assertIn('https://www.gyan.dev/ffmpeg/builds/', readme)
         self.assertNotIn('**源码依据**', readme)
-        self.assertIn('v3.04.03', readme)
+        self.assertIn('v3.04.04', readme)
         self.assertIn('https://github.com/KylinFPV/DJI_ColorSpace_Renamer', readme)
 
     def test_picker_root_and_last_folder_memory(self):
