@@ -60,9 +60,21 @@ jobs:
             - macOS (Intel, Apple Silicon via Rosetta): DJI_ColorSpace_Renamer_v*_macos_x64.dmg (open and drag the .app)
 
   build-mac:
-    # arm64(macos-latest) 当前容量不足易排队失败；改用 Intel runner 保证出包。
-    # Apple Silicon 可经 Rosetta 运行 x86_64 .app。
-    runs-on: macos-13
+    # matrix 同时出 Intel + Apple Silicon。arm64(macos-latest) 容量不足易排队，
+    # 故 arm64 设 continue-on-error，不阻塞 Intel；容量恢复即自动补出 arm64 包。
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-13
+            arch: x64
+            desc: "macOS (Intel x86_64; Apple Silicon via Rosetta)"
+          - os: macos-latest
+            arch: arm64
+            desc: "macOS (Apple Silicon)"
+            experimental: true
+    runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.experimental == true }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -82,17 +94,17 @@ jobs:
       - name: Build .app, then package as dmg + zip
         env:
           VER: ${{ steps.ver.outputs.version }}
+          ARCH: ${{ matrix.arch }}
+          DESC: ${{ matrix.desc }}
         run: |
-          NAME="DJI_ColorSpace_Renamer_v${VER}_macos_x64"
+          NAME="DJI_ColorSpace_Renamer_v${VER}_macos_${ARCH}"
           mkdir -p _build dmgdir "$NAME"
           python -m PyInstaller --noconfirm --onedir --windowed --name DJI_ColorSpace_Renamer --distpath _build --workpath _build/work --specpath _build --add-data "${{ github.workspace }}/web:web" --add-data "${{ github.workspace }}/picker.ps1:." --collect-all imageio_ffmpeg --collect-all PIL app.py
           ls -la _build
-          printf '%s\n' "DJI ColorSpace Renamer v${VER} - macOS (Intel x86_64; Apple Silicon via Rosetta)" "Green package: Python / Pillow / FFmpeg are bundled, no install needed." "First launch: right-click DJI_ColorSpace_Renamer.app > Open (unsigned, Gatekeeper)." "_history (undo records) is written next to the app - keep it writable." "The Python source version is recommended so your AI can modify it." > dmgdir/README.txt
-          # dmg：拖放安装（.app + Applications 快捷方式）
+          printf '%s\n' "DJI ColorSpace Renamer v${VER} - ${DESC}" "Green package: Python / Pillow / FFmpeg are bundled, no install needed." "First launch: right-click DJI_ColorSpace_Renamer.app > Open (unsigned, Gatekeeper)." "_history (undo records) is written next to the app - keep it writable." "The Python source version is recommended so your AI can modify it." > dmgdir/README.txt
           cp -R "_build/DJI_ColorSpace_Renamer.app" dmgdir/
           ln -s /Applications dmgdir/Applications
           hdiutil create -volname "DJI ColorSpace Renamer" -srcfolder dmgdir -ov -format UDZO "$NAME.dmg"
-          # zip：绿色解压可用版（解压得到 .app，双击即用）
           cp -R "_build/DJI_ColorSpace_Renamer.app" "$NAME/"
           cp dmgdir/README.txt "$NAME/README.txt"
           zip -qr "$NAME.zip" "$NAME"
@@ -100,19 +112,19 @@ jobs:
           ls -lh "$NAME.dmg" "$NAME.zip"
       - uses: actions/upload-artifact@v4
         with:
-          name: mac
+          name: mac-${{ matrix.arch }}
           path: |
-            DJI_ColorSpace_Renamer_v*_macos_x64.dmg
-            DJI_ColorSpace_Renamer_v*_macos_x64.zip
+            DJI_ColorSpace_Renamer_v*_macos_${{ matrix.arch }}.dmg
+            DJI_ColorSpace_Renamer_v*_macos_${{ matrix.arch }}.zip
       - name: Attach to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           files: |
-            DJI_ColorSpace_Renamer_v*_macos_x64.dmg
-            DJI_ColorSpace_Renamer_v*_macos_x64.zip
+            DJI_ColorSpace_Renamer_v*_macos_${{ matrix.arch }}.dmg
+            DJI_ColorSpace_Renamer_v*_macos_${{ matrix.arch }}.zip
           append_body: true
           body: |
             Green packages - no dependency install.
             - Windows 64-bit: DJI_ColorSpace_Renamer_v*_win64.zip
-            - macOS (Intel, Apple Silicon via Rosetta): DJI_ColorSpace_Renamer_v*_macos_x64.dmg (drag .app to Applications) and .zip (unzip and run the .app)
+            - macOS: DJI_ColorSpace_Renamer_v*_macos_<arch>.dmg (drag .app to Applications) and .zip (unzip and run the .app); arch = x64 (Intel) / arm64 (Apple Silicon)
