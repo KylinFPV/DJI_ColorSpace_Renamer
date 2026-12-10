@@ -199,7 +199,7 @@ class UiBatchControlsSmoke(unittest.TestCase):
         self.assertIn('新增 win64 绿色包', _read('CHANGELOG.md'))
         self.assertIn('新增 macOS 绿色包', _read('CHANGELOG.md'))
         self.assertIn('Added a Windows 64-bit green package', _read('CHANGELOG-eng.md'))
-        self.assertIn('Added a macOS (Apple Silicon) green package', _read('CHANGELOG-eng.md'))
+        self.assertIn('Added a macOS green package', _read('CHANGELOG-eng.md'))
 
     def test_header_intro_and_single_legend(self):
         for needle in ('font-size:22px', 'font-weight:700',

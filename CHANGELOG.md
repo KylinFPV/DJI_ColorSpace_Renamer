@@ -17,7 +17,7 @@
 ## v3.04.04（2026-12-11）
 
 - 文件列表在文件名下方显示文件大小（扫描时读取，按 B/KB/MB/GB 自动格式化）
-- 新增 macOS 绿色包（Apple Silicon，解压即用，内置 Python / Pillow / FFmpeg）
+- 新增 macOS 绿色包（dmg 拖放安装 / zip 解压即用，内置 Python / Pillow / FFmpeg）
 
 ## v3.04.03（2026-11-24）
 

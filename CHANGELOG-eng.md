@@ -17,7 +17,7 @@ The update log inside the UI shows only the version number and content, not the 
 ## v3.04.04 (2026-12-11)
 
 - File list now shows file size below each filename (read during scan, auto-formatted as B/KB/MB/GB).
-- Added a macOS (Apple Silicon) green package - unzip and run, Python / Pillow / FFmpeg bundled.
+- Added a macOS green package (dmg installer and zip green package), Python / Pillow / FFmpeg bundled.
 
 ## v3.04.03 (2026-11-24)
 
