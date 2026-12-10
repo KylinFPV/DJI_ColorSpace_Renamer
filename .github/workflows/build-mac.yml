@@ -40,7 +40,7 @@ jobs:
         run: |
           NAME="DJI_ColorSpace_Renamer_v${VER}_win64"
           mkdir -p _build "$NAME"
-          python -m PyInstaller --noconfirm --onedir --name DJI_ColorSpace_Renamer --distpath _build --workpath _build/work --specpath _build --add-data "web;web" --add-data "picker.ps1;." --collect-all imageio_ffmpeg --collect-all PIL app.py
+          python -m PyInstaller --noconfirm --onedir --name DJI_ColorSpace_Renamer --distpath _build --workpath _build/work --specpath _build --add-data "${{ github.workspace }}/web;web" --add-data "${{ github.workspace }}/picker.ps1;." --collect-all imageio_ffmpeg --collect-all PIL app.py
           mv "_build/DJI_ColorSpace_Renamer" "$NAME/DJI_ColorSpace_Renamer"
           python tools/make_zip.py "$NAME" "$NAME.zip"
           printf '%s\n' "DJI ColorSpace Renamer v${VER} - Windows 64-bit green package" "==============================================================" "Unzip to any writable folder (NOT C:\\Program Files), run DJI_ColorSpace_Renamer.exe." "Python / Pillow / FFmpeg are bundled; no installation needed." "_history (undo records) is written next to the exe - folder must be writable." "The Python source version is recommended so your AI can modify it." > "$NAME/README-EXE.txt"
@@ -73,7 +73,7 @@ jobs:
         run: |
           NAME="DJI_ColorSpace_Renamer_v${VER}_macos_arm64"
           mkdir -p _build "$NAME"
-          python -m PyInstaller --noconfirm --onedir --name DJI_ColorSpace_Renamer --distpath _build --workpath _build/work --specpath _build --add-data "web:web" --add-data "picker.ps1:." --collect-all imageio_ffmpeg --collect-all PIL app.py
+          python -m PyInstaller --noconfirm --onedir --name DJI_ColorSpace_Renamer --distpath _build --workpath _build/work --specpath _build --add-data "${{ github.workspace }}/web:web" --add-data "${{ github.workspace }}/picker.ps1:." --collect-all imageio_ffmpeg --collect-all PIL app.py
           mv "_build/DJI_ColorSpace_Renamer" "$NAME/DJI_ColorSpace_Renamer"
           printf '%s\n' "DJI ColorSpace Renamer v${VER} - macOS (Apple Silicon) green package" "======================================================================" "Unzip anywhere, then in Terminal:" "  chmod +x DJI_ColorSpace_Renamer/DJI_ColorSpace_Renamer" "  open DJI_ColorSpace_Renamer/DJI_ColorSpace_Renamer.app" "(or double-click the .app; if macOS blocks it, right-click > Open.)" "Python / Pillow / FFmpeg are bundled; no installation needed." "_history (undo records) is written next to the executable - keep folder writable." "The Python source version is recommended so your AI can modify it." > "$NAME/README-EXE.txt"
           zip -qr "$NAME.zip" "$NAME"
