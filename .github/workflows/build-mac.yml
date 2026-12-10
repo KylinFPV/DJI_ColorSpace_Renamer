@@ -1,4 +1,4 @@
-name: Build macOS green package
+name: Build green packages (Win + macOS)
 
 on:
   push:
@@ -7,80 +7,100 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Release tag to attach (e.g. v3.04.04)'
+        description: 'Tag to build & attach (e.g. v3.04.04)'
         required: true
 
 permissions:
   contents: write
 
 jobs:
+  build-win:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyinstaller pillow imageio-ffmpeg
+      - name: Detect version
+        id: ver
+        shell: bash
+        run: |
+          VER=$(python -c 'import re,pathlib; s=pathlib.Path("app.py").read_text(encoding="utf-8"); print(re.search(r"v(\d+\.\d+\.\d+)", s).group(1))')
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+      - name: Build onedir
+        shell: bash
+        env:
+          VER: ${{ steps.ver.outputs.version }}
+        run: |
+          NAME="DJI_ColorSpace_Renamer_v${VER}_win64"
+          mkdir -p _build "$NAME"
+          python -m PyInstaller --noconfirm --onedir --name DJI_ColorSpace_Renamer --distpath _build --workpath _build/work --specpath _build --add-data "web;web" --add-data "picker.ps1;." --collect-all imageio_ffmpeg --collect-all PIL app.py
+          mv "_build/DJI_ColorSpace_Renamer" "$NAME/DJI_ColorSpace_Renamer"
+          python tools/make_zip.py "$NAME" "$NAME.zip"
+          printf '%s\n' "DJI ColorSpace Renamer v${VER} - Windows 64-bit green package" "==============================================================" "Unzip to any writable folder (NOT C:\\Program Files), run DJI_ColorSpace_Renamer.exe." "Python / Pillow / FFmpeg are bundled; no installation needed." "_history (undo records) is written next to the exe - folder must be writable." "The Python source version is recommended so your AI can modify it." > "$NAME/README-EXE.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win
+          path: DJI_ColorSpace_Renamer_v*_win64.zip
+
   build-mac:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref }}
-
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
           cache: 'pip'
-
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install pyinstaller pillow imageio-ffmpeg
-
-      - name: Detect version from app.py banner
+      - name: Detect version
         id: ver
         run: |
           VER=$(python -c 'import re,pathlib; s=pathlib.Path("app.py").read_text(encoding="utf-8"); print(re.search(r"v(\d+\.\d+\.\d+)", s).group(1))')
           echo "version=$VER" >> "$GITHUB_OUTPUT"
-          echo "Version: $VER"
-
-      - name: Build onedir with PyInstaller
+      - name: Build onedir
         env:
           VER: ${{ steps.ver.outputs.version }}
         run: |
           NAME="DJI_ColorSpace_Renamer_v${VER}_macos_arm64"
           mkdir -p _build "$NAME"
-          python -m PyInstaller --noconfirm --onedir \
-            --name DJI_ColorSpace_Renamer \
-            --distpath _build --workpath _build/work --specpath _build \
-            --add-data "web:web" \
-            --add-data "picker.ps1:." \
-            --collect-all imageio_ffmpeg --collect-all PIL \
-            app.py
-          # distpath 会生成 _build/DJI_ColorSpace_Renamer/，移入顶层包目录
+          python -m PyInstaller --noconfirm --onedir --name DJI_ColorSpace_Renamer --distpath _build --workpath _build/work --specpath _build --add-data "web:web" --add-data "picker.ps1:." --collect-all imageio_ffmpeg --collect-all PIL app.py
           mv "_build/DJI_ColorSpace_Renamer" "$NAME/DJI_ColorSpace_Renamer"
-          cat > "$NAME/README-EXE.txt" <<EOF
-DJI ColorSpace Renamer v${VER} - macOS (Apple Silicon) green package
-======================================================================
-Unzip anywhere, then in Terminal run:
-  chmod +x DJI_ColorSpace_Renamer/DJI_ColorSpace_Renamer
-  open DJI_ColorSpace_Renamer/DJI_ColorSpace_Renamer.app
-(or double-click the .app; if macOS blocks it, right-click > Open.)
-
-Python / Pillow / FFmpeg are bundled; no installation needed.
-_history (undo records) is written next to the executable - keep the folder writable.
-The Python source version is recommended so your AI can modify it.
-EOF
+          printf '%s\n' "DJI ColorSpace Renamer v${VER} - macOS (Apple Silicon) green package" "======================================================================" "Unzip anywhere, then in Terminal:" "  chmod +x DJI_ColorSpace_Renamer/DJI_ColorSpace_Renamer" "  open DJI_ColorSpace_Renamer/DJI_ColorSpace_Renamer.app" "(or double-click the .app; if macOS blocks it, right-click > Open.)" "Python / Pillow / FFmpeg are bundled; no installation needed." "_history (undo records) is written next to the executable - keep folder writable." "The Python source version is recommended so your AI can modify it." > "$NAME/README-EXE.txt"
           zip -qr "$NAME.zip" "$NAME"
-          echo "ASSET=$NAME.zip" >> "$GITHUB_ENV"
+          unzip -t "$NAME.zip" | tail -2
+          ls -lh "$NAME.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mac
+          path: DJI_ColorSpace_Renamer_v*_macos_arm64.zip
 
-      - name: Verify artifact
-        run: |
-          unzip -t "$ASSET" | tail -3
-          ls -lh "$ASSET"
-
-      - name: Upload as release asset
-        uses: softprops/action-gh-release@v2
+  release:
+    needs: [build-win, build-mac]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: List artifacts
+        run: find artifacts -type f -exec ls -lh {} \;
+      - uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          files: ${{ env.ASSET }}
-          generate_release_notes: true
+          files: artifacts/**/*.zip
           append_body: true
           body: |
-            Green packages: unzip and run, no dependency install.
-            - Windows: `DJI_ColorSpace_Renamer_v*_win64.zip` (exe included)
-            - macOS: `DJI_ColorSpace_Renamer_v*_macos_arm64.zip` (Apple Silicon)
+            Green packages - unzip and run, no dependency install.
+            - Windows 64-bit: DJI_ColorSpace_Renamer_v*_win64.zip
+            - macOS Apple Silicon: DJI_ColorSpace_Renamer_v*_macos_arm64.zip
