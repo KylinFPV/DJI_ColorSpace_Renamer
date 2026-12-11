@@ -59,11 +59,26 @@ jobs:
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
           files: DJI_ColorSpace_Renamer_v*_win64.zip
-          append_body: true
+          append_body: false
           body: |
-            Green packages - unzip and run, no dependency install.
-            - Windows 64-bit: DJI_ColorSpace_Renamer_v*_win64.zip
-            - macOS (Intel, Apple Silicon via Rosetta): DJI_ColorSpace_Renamer_v*_macos_x64.dmg (open and drag the .app)
+            ## DJI 素材色彩空间标记工具 / DJI Footage Color Space Tagging Tool
+
+            绿色版解压即用，无需安装依赖；所有处理均在本机完成，不联网。
+            Green packages - unzip and run. No dependency install. All processing stays on this computer.
+
+            ### 下载 / Downloads
+
+            | 平台 Platform | 文件 File | 用法 Usage |
+            | --- | --- | --- |
+            | Windows x64 | DJI_ColorSpace_Renamer_v${{ steps.ver.outputs.version }}_win64.zip | 解压双击 exe / Unzip and run the .exe |
+            | macOS Intel | DJI_ColorSpace_Renamer_v${{ steps.ver.outputs.version }}_macos_x64.dmg / .zip | dmg 拖入「应用程序」；zip 解压双击 .app / Drag .app to Applications, or unzip and run |
+            | macOS Apple Silicon | DJI_ColorSpace_Renamer_v${{ steps.ver.outputs.version }}_macos_arm64.dmg / .zip | 同上 / Same as above |
+
+            ### 提示 / Notes
+            - macOS 应用未签名，首次打开请右键 → 打开。/ Unsigned macOS app: right-click > Open on first launch.
+            - 撤销记录写在程序目录，请勿放在只读位置（如 C:\Program Files）。/ Undo history is written next to the app; keep the folder writable.
+            - 推荐 Python 源码版，可让 AI 按需改源码。/ Python source version recommended so your AI can modify it.
+            - 完整说明见 README。/ See README for full documentation.
 
   build-mac:
     # matrix 同时出 Intel + Apple Silicon。arm64(macos-latest) 容量不足易排队，
@@ -129,8 +144,23 @@ jobs:
           files: |
             DJI_ColorSpace_Renamer_v*_macos_${{ matrix.arch }}.dmg
             DJI_ColorSpace_Renamer_v*_macos_${{ matrix.arch }}.zip
-          append_body: true
+          append_body: false
           body: |
-            Green packages - no dependency install.
-            - Windows 64-bit: DJI_ColorSpace_Renamer_v*_win64.zip
-            - macOS: DJI_ColorSpace_Renamer_v*_macos_<arch>.dmg (drag .app to Applications) and .zip (unzip and run the .app); arch = x64 (Intel) / arm64 (Apple Silicon)
+            ## DJI 素材色彩空间标记工具 / DJI Footage Color Space Tagging Tool
+
+            绿色版解压即用，无需安装依赖；所有处理均在本机完成，不联网。
+            Green packages - unzip and run. No dependency install. All processing stays on this computer.
+
+            ### 下载 / Downloads
+
+            | 平台 Platform | 文件 File | 用法 Usage |
+            | --- | --- | --- |
+            | Windows x64 | DJI_ColorSpace_Renamer_v${{ steps.ver.outputs.version }}_win64.zip | 解压双击 exe / Unzip and run the .exe |
+            | macOS Intel | DJI_ColorSpace_Renamer_v${{ steps.ver.outputs.version }}_macos_x64.dmg / .zip | dmg 拖入「应用程序」；zip 解压双击 .app / Drag .app to Applications, or unzip and run |
+            | macOS Apple Silicon | DJI_ColorSpace_Renamer_v${{ steps.ver.outputs.version }}_macos_arm64.dmg / .zip | 同上 / Same as above |
+
+            ### 提示 / Notes
+            - macOS 应用未签名，首次打开请右键 → 打开。/ Unsigned macOS app: right-click > Open on first launch.
+            - 撤销记录写在程序目录，请勿放在只读位置（如 C:\Program Files）。/ Undo history is written next to the app; keep the folder writable.
+            - 推荐 Python 源码版，可让 AI 按需改源码。/ Python source version recommended so your AI can modify it.
+            - 完整说明见 README。/ See README for full documentation.
